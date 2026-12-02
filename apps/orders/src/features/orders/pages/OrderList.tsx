@@ -1,6 +1,6 @@
 import { Badge, Button, Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@repo/ui";
 import { useNavigate } from "react-router";
-import { useAuth } from "../auth.ts";
+import { useAuth } from "../../../shared/auth.ts";
 import { orders, orderTotal, statusVariant } from "../data.ts";
 
 export function OrderList() {

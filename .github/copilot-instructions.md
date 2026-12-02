@@ -43,6 +43,11 @@ For UI changes, also check the app both standalone and inside the host.
 - A remote has two entry points:
   - `src/App.tsx`: the exposed module. Routes and pages only, **no router**. Imports `./app.css`.
   - `src/main.tsx`: standalone mode only. Imports `./standalone.css` and wraps `App` in `BrowserRouter` + `<Route path="/*" />`.
+- Feature folder architecture:
+  - Each business feature lives in `src/features/<feature>/` (kebab-case): `pages/` (routed pages), `components/` (feature-only components, created when needed), `data.ts` (model and data access), and `index.ts` (public API).
+  - `App.tsx` and other features import a feature **only** through its `index.ts` (`./features/products/index.ts`), never its internal files. Inside a feature, use relative imports.
+  - Code used by several features goes to `src/shared/` (e.g. `shared/auth.ts`, `shared/standaloneAuth.ts`). Shared code must not import from `features/`. Code shared with other apps goes to `packages/*`.
+  - Entry points (`App.tsx`, `main.tsx`, `app.css`, `standalone.css`) stay at the root of `src/`.
 - Routes inside a remote must be **relative** (`index`, `":id"`). Navigate relatively (`navigate(id)`, `navigate("..", { relative: "path" })`). Never hard-code the host mount path (e.g. `/orders/...`).
 - Every `BrowserRouter` uses `basename` derived from `import.meta.env.BASE_URL`, so apps work under a sub-path (GitHub Pages). Never hard-code the deployment path or use raw `<a href="/...">` for internal links.
 - Remotes must not import from the host or from other remotes. Share code through `packages/*`.
@@ -51,7 +56,7 @@ For UI changes, also check the app both standalone and inside the host.
 ## Host
 
 - Authentication (MSAL, Microsoft Entra ID) lives **only** in the host (`src/auth/`). Remotes must never depend on `@azure/msal-*`.
-- Remotes receive the signed-in user as props: every exposed `App` takes `RemoteAppProps` (`user`, `getAccessToken`) from `@repo/auth`, a **types-only** package (keep it free of runtime code, or it must be added to `shared`). `RemoteRoute` passes these props; remotes expose them to their pages through their local `AuthContext` / `useAuth()` (`src/auth.ts`), and `main.tsx` passes a placeholder user in standalone mode.
+- Remotes receive the signed-in user as props: every exposed `App` takes `RemoteAppProps` (`user`, `getAccessToken`) from `@repo/auth`, a **types-only** package (keep it free of runtime code, or it must be added to `shared`). `RemoteRoute` passes these props; remotes expose them to their pages through their local `AuthContext` / `useAuth()` (`src/shared/auth.ts`), and `main.tsx` passes a placeholder user in standalone mode.
 - `public/redirect.html` is the MSAL v5 redirect bridge. Keep it static in `public/` (never a Vite HTML entry, or Module Federation injects the host into it). Its URL (`<host URL>/redirect.html`) must be registered as a SPA redirect URI in Entra ID.
 - Load remotes with `lazy(() => import("<remote>/App"))` and render them **only** through `RemoteRoute` (`apps/host/src/components/RemoteRoute.tsx`), which provides `Suspense` + `ErrorBoundary`. Do not render a remote without it.
 - Mount remotes on wildcard routes: `<Route path="<name>/*" element={<RemoteRoute name="…" component={…} />} />`.

@@ -72,11 +72,17 @@ React component library.
 │   │   ├── src/
 │   │   │   ├── App.tsx              # Exposed as `catalog/App`, receives RemoteAppProps
 │   │   │   ├── app.css              # Tailwind utilities shipped with ./App (no preflight)
-│   │   │   ├── auth.ts              # AuthContext + useAuth() for the remote's pages
 │   │   │   ├── main.tsx             # Standalone entry point
 │   │   │   ├── standalone.css       # Preflight, standalone mode only
-│   │   │   ├── standaloneAuth.ts    # Placeholder user for standalone mode
-│   │   │   └── pages/
+│   │   │   ├── features/            # One folder per business feature
+│   │   │   │   └── products/
+│   │   │   │       ├── pages/           # Routed pages (ProductList, ProductDetail)
+│   │   │   │       ├── components/      # Feature-only components (when needed)
+│   │   │   │       ├── data.ts          # Feature model and data access
+│   │   │   │       └── index.ts         # Public API of the feature
+│   │   │   └── shared/              # Cross-feature code of the remote
+│   │   │       ├── auth.ts              # AuthContext + useAuth() for the remote's pages
+│   │   │       └── standaloneAuth.ts    # Placeholder user for standalone mode
 │   │   └── vite.config.ts           # Exposes ./App
 │   └── orders/                  # Remote micro frontend — port 5002 (same layout as catalog)
 ├── packages/
@@ -170,6 +176,11 @@ Each remote has **two entry points**:
 | --- | --- | --- |
 | `src/main.tsx` | The app runs standalone (`http://localhost:5001`) | Its own `BrowserRouter`, the CSS reset (`standalone.css`) and a minimal page around `App` |
 | `src/App.tsx` (exposed `./App`) | The app is loaded by the host | Only the routes, pages and their styles (`app.css`); the router comes from the host |
+
+Remote code is organized by **feature folder**: each business feature lives in `src/features/<feature>/`
+(`pages/`, `components/`, `data.ts`) and exposes its public API through `index.ts`. `App.tsx` and other
+features import a feature only through its `index.ts`, never its internal files. Code used by several
+features goes to `src/shared/`, and code shared with other apps goes to `packages/*`.
 
 ### Runtime loading sequence
 
@@ -300,7 +311,7 @@ and [TanStack Table](https://tanstack.com/table) v9 following shadcn's data-tabl
 
 `DataTable` provides sorting, a global search (`filterPlaceholder`) and pagination. Define columns
 with the `DataTableColumnDef<TData>` type and use `DataTableColumnHeader` for sortable headers, as in
-`apps/catalog/src/pages/ProductList.tsx`. `@tanstack/react-table` is a dependency of `@repo/ui` only:
+`apps/catalog/src/features/products/pages/ProductList.tsx`. `@tanstack/react-table` is a dependency of `@repo/ui` only:
 apps never import it directly.
 
 Rows are plain by default. Expansion is opt-in, and `DataTable` then adds a chevron column:
@@ -385,8 +396,8 @@ It has no runtime code, so it is **not** part of Module Federation's `shared` co
   every remote.
 
 **Remotes:** the exposed `App` puts its props into a remote-local `AuthContext`
-([`auth.ts`](apps/catalog/src/auth.ts)), so any page can call `useAuth()`. In standalone mode,
-`main.tsx` passes a placeholder user ([`standaloneAuth.ts`](apps/catalog/src/standaloneAuth.ts)), and
+([`auth.ts`](apps/catalog/src/shared/auth.ts)), so any page can call `useAuth()`. In standalone mode,
+`main.tsx` passes a placeholder user ([`standaloneAuth.ts`](apps/catalog/src/shared/standaloneAuth.ts)), and
 `getAccessToken` rejects.
 
 ```tsx
@@ -499,8 +510,9 @@ federation({
 - `src/main.tsx`: the standalone entry. Keep the `BrowserRouter` +
   `<Route path="/*" element={<App user={standaloneUser} getAccessToken={standaloneGetAccessToken} />} />`
   wrapper and the `import "./standalone.css"`, and update the label.
-- Pages read the signed-in user with `useAuth()` from `src/auth.ts`.
-- Replace `src/data.ts` and `src/pages/*` with your own code. Style with Tailwind utility classes
+- Pages read the signed-in user with `useAuth()` from `src/shared/auth.ts`.
+- Replace `src/features/orders/` with your own feature folders (`src/features/<feature>/` with
+  `pages/`, `components/`, `data.ts` and an `index.ts` public API). Style with Tailwind utility classes
   and the theme tokens, and use `@repo/ui` components for a consistent look.
 
 ### 4. Register the remote in the host

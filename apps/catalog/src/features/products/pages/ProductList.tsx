@@ -2,7 +2,7 @@ import { Badge, Button, DataTable, DataTableColumnHeader } from "@repo/ui";
 import type { DataTableColumnDef } from "@repo/ui";
 import { useMemo } from "react";
 import { useNavigate } from "react-router";
-import { useAuth } from "../auth.ts";
+import { useAuth } from "../../../shared/auth.ts";
 import { products } from "../data.ts";
 import type { Product } from "../data.ts";
 

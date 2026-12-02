@@ -3,7 +3,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
 import App from "./App.tsx";
-import { standaloneGetAccessToken, standaloneUser } from "./standaloneAuth.ts";
+import { standaloneGetAccessToken, standaloneUser } from "./shared/standaloneAuth.ts";
 
 // Standalone entry: only used when the catalog runs on its own (http://localhost:5001).
 // When loaded by the host, only ./App is consumed and the host provides the router.

@@ -2,9 +2,8 @@ import "./app.css";
 import type { RemoteAppProps } from "@repo/auth";
 import { useMemo } from "react";
 import { Route, Routes } from "react-router";
-import { AuthContext } from "./auth.ts";
-import { ProductDetail } from "./pages/ProductDetail.tsx";
-import { ProductList } from "./pages/ProductList.tsx";
+import { ProductDetail, ProductList } from "./features/products/index.ts";
+import { AuthContext } from "./shared/auth.ts";
 
 /**
  * Exposed as `catalog/App`. Routes are relative so it works under any mount path (e.g. /catalog/*).
