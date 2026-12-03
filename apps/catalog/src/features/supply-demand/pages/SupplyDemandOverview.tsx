@@ -1,6 +1,14 @@
-import { Button, cn, DataTable } from "@repo/ui";
-import type { DataTableColumnDef } from "@repo/ui";
-import { ListIcon, NetworkIcon } from "lucide-react";
+import {
+  Button,
+  cn,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  DataTable,
+} from "@repo/ui";
+import type { DataTableCellContext, DataTableColumnDef } from "@repo/ui";
+import { CopyIcon, ListIcon, NetworkIcon } from "lucide-react";
 import { useNavigate } from "react-router";
 import { containerTypes, supplyDemandRows, valueKey, weeks } from "../data.ts";
 import type { SupplyDemandRow } from "../data.ts";
@@ -71,6 +79,44 @@ const columns: DataTableColumnDef<SupplyDemandRow>[] = [
   ...weekGroups,
 ];
 
+const copyToClipboard = (text: string) => void navigator.clipboard.writeText(text);
+
+function renderCellContextMenu({ row, columnId, value }: DataTableCellContext<SupplyDemandRow>) {
+  if (columnId === "label") {
+    return (
+      <ContextMenuGroup>
+        <ContextMenuLabel>{row.label}</ContextMenuLabel>
+        <ContextMenuItem onClick={() => copyToClipboard(row.label)}>
+          <CopyIcon />
+          Copy label
+        </ContextMenuItem>
+      </ContextMenuGroup>
+    );
+  }
+
+  // Value columns are keyed by `valueKey(containerType, week)`.
+  const [containerType, week] = columnId.split("|");
+  const units = unitsFormatter.format(value as number);
+  return (
+    <>
+      <ContextMenuGroup>
+        <ContextMenuLabel>
+          {row.label} · {containerType} · {weekFormatter.format(new Date(week))}
+        </ContextMenuLabel>
+        <ContextMenuItem onClick={() => copyToClipboard(String(value))}>
+          <CopyIcon />
+          Copy value ({units})
+        </ContextMenuItem>
+      </ContextMenuGroup>
+      <ContextMenuSeparator />
+      <ContextMenuItem onClick={() => copyToClipboard(row.label)}>
+        <CopyIcon />
+        Copy label
+      </ContextMenuItem>
+    </>
+  );
+}
+
 export function SupplyDemandOverview() {
   const navigate = useNavigate();
 
@@ -101,6 +147,7 @@ export function SupplyDemandOverview() {
         pageSize={100}
         stickyFirstColumn
         enablePagination={false}
+        renderCellContextMenu={renderCellContextMenu}
       />
     </section>
   );

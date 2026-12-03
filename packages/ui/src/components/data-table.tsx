@@ -22,6 +22,7 @@ import {
   useTable,
 } from "@tanstack/react-table"
 import type {
+  Cell,
   Column,
   ColumnDef,
   FilterFn,
@@ -51,6 +52,11 @@ import {
   CommandList,
   CommandSeparator,
 } from "#components/command"
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuTrigger,
+} from "#components/context-menu"
 import { Input } from "#components/input"
 import { Popover, PopoverContent, PopoverTrigger } from "#components/popover"
 import {
@@ -118,6 +124,13 @@ type DataTableFeatures = typeof dataTableFeatures
 // `any` value type lets columns with different accessor types share one array, as in TanStack's docs.
 type DataTableColumnDef<TData extends RowData> = ColumnDef<DataTableFeatures, TData, any>
 
+/** The body cell that was right-clicked, passed to `renderCellContextMenu`. */
+type DataTableCellContext<TData extends RowData> = {
+  row: TData
+  columnId: string
+  value: unknown
+}
+
 type DataTableProps<TData extends RowData> = {
   columns: DataTableColumnDef<TData>[]
   data: TData[]
@@ -143,7 +156,19 @@ type DataTableProps<TData extends RowData> = {
   getRowCanExpand?: (row: TData) => boolean
   /** Keeps the first data column (and the expander column) visible while scrolling horizontally. */
   stickyFirstColumn?: boolean
+  /**
+   * Context menu opened by right-clicking a body cell. Return `ContextMenuItem`, `ContextMenuLabel`,
+   * `ContextMenuSeparator`… for that cell, or `null` to keep the browser's native menu.
+   */
+  renderCellContextMenu?: (cell: DataTableCellContext<TData>) => React.ReactNode
   className?: string
+}
+
+// Lets the browser show its native menu: skips the Base UI trigger handler (React) and its
+// document listener that prevents the default menu (native).
+const skipCustomContextMenu = (event: React.MouseEvent) => {
+  event.stopPropagation()
+  event.nativeEvent.stopPropagation()
 }
 
 function DataTable<TData extends RowData>({
@@ -160,8 +185,35 @@ function DataTable<TData extends RowData>({
   renderSubComponent,
   getRowCanExpand,
   stickyFirstColumn = false,
+  renderCellContextMenu,
   className,
 }: DataTableProps<TData>) {
+  const [cellContextMenu, setCellContextMenu] = React.useState<React.ReactNode>(null)
+  // Highlighted while its menu is open. Kept apart from the items so they stay during the close animation.
+  const [contextMenuCellId, setContextMenuCellId] = React.useState<string | null>(null)
+
+  // Runs before the trigger (tbody) handler, which then opens the menu with this cell's items.
+  const handleCellContextMenu = (
+    event: React.MouseEvent,
+    cell: Cell<DataTableFeatures, TData, unknown>
+  ) => {
+    if (!renderCellContextMenu) return
+    const content =
+      cell.column.id === "expander"
+        ? null
+        : renderCellContextMenu({
+            row: cell.row.original,
+            columnId: cell.column.id,
+            value: cell.getValue(),
+          })
+    if (content === null || content === undefined || content === false) {
+      skipCustomContextMenu(event)
+      return
+    }
+    setCellContextMenu(content)
+    setContextMenuCellId(cell.id)
+  }
+
   const expandable = getSubRows !== undefined || renderSubComponent !== undefined
   const hasSubRows = getSubRows !== undefined
   const firstDataColumnIndex = expandable ? 1 : 0
@@ -301,7 +353,10 @@ function DataTable<TData extends RowData>({
               </TableRow>
             ))}
           </TableHeader>
-          <TableBody>
+          <DataTableBody
+            contextMenu={renderCellContextMenu ? cellContextMenu : undefined}
+            onContextMenuClose={() => setContextMenuCellId(null)}
+          >
             {rows.length ? (
               rows.map((row) => (
                 <React.Fragment key={row.id}>
@@ -319,8 +374,17 @@ function DataTable<TData extends RowData>({
                         key={cell.id}
                         className={cn(
                           cell.column.columnDef.meta?.cellClassName,
-                          getStickyClassName(index)
+                          getStickyClassName(index),
+                          // Outline instead of border/ring: no layout shift, and sticky cells already use an inset shadow.
+                          "data-[context-menu=open]:outline-2 data-[context-menu=open]:-outline-offset-2 data-[context-menu=open]:outline-primary"
                         )}
+                        data-context-menu={
+                          contextMenuCellId === cell.id ? "open" : undefined
+                        }
+                        onContextMenu={
+                          renderCellContextMenu &&
+                          ((event) => handleCellContextMenu(event, cell))
+                        }
                       >
                         {/* Indents the first data column of nested rows (getSubRows) by their depth. */}
                         {hasSubRows && index === 1 && row.depth > 0 ? (
@@ -344,6 +408,9 @@ function DataTable<TData extends RowData>({
                     <TableRow
                       data-slot="data-table-sub-row"
                       className="bg-muted/30 hover:bg-muted/30"
+                      onContextMenu={
+                        renderCellContextMenu && skipCustomContextMenu
+                      }
                     >
                       <TableCell
                         colSpan={row.getAllCells().length}
@@ -356,7 +423,9 @@ function DataTable<TData extends RowData>({
                 </React.Fragment>
               ))
             ) : (
-              <TableRow>
+              <TableRow
+                onContextMenu={renderCellContextMenu && skipCustomContextMenu}
+              >
                 <TableCell
                   colSpan={table.getAllLeafColumns().length}
                   className="h-24 text-center text-muted-foreground"
@@ -365,7 +434,7 @@ function DataTable<TData extends RowData>({
                 </TableCell>
               </TableRow>
             )}
-          </TableBody>
+          </DataTableBody>
         </Table>
       </div>
       <div className="flex items-center justify-between gap-2">
@@ -399,6 +468,29 @@ function DataTable<TData extends RowData>({
         )}
       </div>
     </div>
+  )
+}
+
+// The tbody is the context menu trigger, so header cells keep the browser's native menu.
+function DataTableBody({
+  contextMenu,
+  onContextMenuClose,
+  children,
+}: {
+  /** Items of the right-clicked cell. `undefined` disables the context menu. */
+  contextMenu: React.ReactNode | undefined
+  onContextMenuClose: () => void
+  children: React.ReactNode
+}) {
+  if (contextMenu === undefined) return <TableBody>{children}</TableBody>
+
+  return (
+    <ContextMenu onOpenChange={(open) => !open && onContextMenuClose()}>
+      <ContextMenuTrigger render={<TableBody />} className="select-auto">
+        {children}
+      </ContextMenuTrigger>
+      <ContextMenuContent>{contextMenu}</ContextMenuContent>
+    </ContextMenu>
   )
 }
 
@@ -585,6 +677,7 @@ function DataTableColumnHeader<TData extends RowData, TValue>({
 
 export { DataTable, DataTableColumnHeader }
 export type {
+  DataTableCellContext,
   DataTableColumnDef,
   DataTableColumnHeaderProps,
   DataTableColumnMeta,

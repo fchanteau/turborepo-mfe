@@ -1,5 +1,13 @@
-import { Badge, Button, DataTable, DataTableColumnHeader } from "@repo/ui";
-import type { DataTableColumnDef } from "@repo/ui";
+import {
+  Badge,
+  Button,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  DataTable,
+  DataTableColumnHeader,
+} from "@repo/ui";
+import type { DataTableCellContext, DataTableColumnDef } from "@repo/ui";
+import { CopyIcon, EyeIcon } from "lucide-react";
 import { useMemo } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../../../shared/auth.ts";
@@ -68,6 +76,21 @@ export function ProductList() {
     [navigate],
   );
 
+  const renderCellContextMenu = ({ row, columnId }: DataTableCellContext<Product>) =>
+    columnId === "actions" ? null : (
+      <>
+        <ContextMenuItem onClick={() => navigate(row.id)}>
+          <EyeIcon />
+          View details
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem onClick={() => void navigator.clipboard.writeText(row.name)}>
+          <CopyIcon />
+          Copy name
+        </ContextMenuItem>
+      </>
+    );
+
   return (
     <section>
       <div className="mb-4 flex items-start justify-between gap-4">
@@ -91,6 +114,7 @@ export function ProductList() {
         filterPlaceholder="Search products..."
         enableColumnFilters
         getSubRows={(product) => product.variants}
+        renderCellContextMenu={renderCellContextMenu}
       />
     </section>
   );

@@ -29,6 +29,22 @@ export {
   CommandShortcut,
 } from "#components/command";
 export {
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
+} from "#components/context-menu";
+export {
   Dialog,
   DialogClose,
   DialogContent,
@@ -84,6 +100,7 @@ export { Toggle, toggleVariants } from "#components/toggle";
 
 export { DataTable, DataTableColumnHeader } from "#components/data-table";
 export type {
+  DataTableCellContext,
   DataTableColumnDef,
   DataTableColumnHeaderProps,
   DataTableColumnMeta,

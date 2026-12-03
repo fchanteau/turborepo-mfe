@@ -305,7 +305,7 @@ Generated files can be edited freely: they are your code. Custom (non-shadcn) co
 
 Current components: `Button`, `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardAction`,
 `CardContent`, `CardFooter`), `Badge`, `Input`, `InputGroup`, `Textarea`, `Table` (`TableHeader`,
-`TableBody`, `TableRow`, `TableHead`, `TableCell`…), `Popover`, `Command` (cmdk), `Dialog`, `Toggle`,
+`TableBody`, `TableRow`, `TableHead`, `TableCell`…), `Popover`, `Command` (cmdk), `Dialog`, `DropdownMenu`, `ContextMenu`, `Toggle`,
 `Separator`, `Spinner` (shadcn), `ErrorBoundary` (custom) and `DataTable` (custom, built on `Table`
 and [TanStack Table](https://tanstack.com/table) v9 following shadcn's data-table guide).
 
@@ -335,6 +335,13 @@ Layout options: column groups (`columns: [...]` without an accessor) render mult
 (group colours, separators, highlighted column); `stickyFirstColumn` keeps the first data column
 (and the chevron column) visible while scrolling horizontally. See the pivot-style tree table in
 `apps/catalog/src/features/supply-demand/pages/SupplyDemandOverview.tsx`.
+
+Context menu is opt-in per table with `renderCellContextMenu={({ row, columnId, value }) => …}`.
+Right-clicking a body cell opens a menu with the returned `ContextMenuItem`, `ContextMenuSeparator`,
+`ContextMenuGroup` + `ContextMenuLabel`… (exported by `@repo/ui`), so each table, and each column,
+can show different actions. Return `null` to keep the browser's native menu (e.g. on an actions
+column). The right-clicked cell is outlined while its menu is open. Headers, the chevron column and detail panels always keep the native menu. Examples:
+`ProductList.tsx` and `SupplyDemandOverview.tsx` in the catalog.
 
 ### Routing
 
