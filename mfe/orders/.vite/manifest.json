@@ -20,27 +20,23 @@
     "src": "../../node_modules/.pnpm/@fontsource-variable+geist@5.3.0/node_modules/@fontsource-variable/geist/files/geist-vietnamese-wght-normal.woff2"
   },
   "../../packages/ui/src/index.ts": {
-    "file": "assets/src-BJSJ_rVO.js",
+    "file": "assets/src-Wo7nwZEG.js",
     "name": "src",
     "src": "../../packages/ui/src/index.ts",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-CW0mqCbX.js",
-      "__virtual_mf___mfe_internal__orders__mf_owner__5747281138432__loadShare__shared-D7JEvtqt.js"
+      "__virtual_mf___mfe_internal__orders__mf_owner__5747281138432__loadShare__shared-L_03Zv52.js"
     ]
   },
-  "_App-5RsS2Dh2.css": {
-    "file": "assets/App-5RsS2Dh2.css",
-    "src": "_App-5RsS2Dh2.css"
-  },
-  "_App-DrEBmAfl.js": {
-    "file": "assets/App-DrEBmAfl.js",
+  "_App-0IK_-BRH.js": {
+    "file": "assets/App-0IK_-BRH.js",
     "name": "App",
     "imports": [
-      "__virtual_mf___mfe_internal__orders__mf_owner__5747281138432__loadShare__shared-D7JEvtqt.js"
+      "__virtual_mf___mfe_internal__orders__mf_owner__5747281138432__loadShare__shared-L_03Zv52.js"
     ],
     "css": [
-      "assets/App-5RsS2Dh2.css"
+      "assets/App-Coeh_Oc9.css"
     ],
     "assets": [
       "assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2",
@@ -50,8 +46,12 @@
       "assets/geist-latin-wght-normal-BgDaEnEv.woff2"
     ]
   },
-  "__virtual_mf___mfe_internal__orders__mf_owner__5747281138432__loadShare__shared-D7JEvtqt.js": {
-    "file": "assets/_virtual_mf___mfe_internal__orders__mf_owner__5747281138432__loadShare__shared-D7JEvtqt.js",
+  "_App-Coeh_Oc9.css": {
+    "file": "assets/App-Coeh_Oc9.css",
+    "src": "_App-Coeh_Oc9.css"
+  },
+  "__virtual_mf___mfe_internal__orders__mf_owner__5747281138432__loadShare__shared-L_03Zv52.js": {
+    "file": "assets/_virtual_mf___mfe_internal__orders__mf_owner__5747281138432__loadShare__shared-L_03Zv52.js",
     "name": "_virtual_mf___mfe_internal__orders__mf_owner__5747281138432__loadShare__shared",
     "imports": [
       "_rolldown-runtime-CW0mqCbX.js",
@@ -111,25 +111,25 @@
     ]
   },
   "index.html": {
-    "file": "assets/index-BtdEcW24.js",
+    "file": "assets/index-DYoCbBCN.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
     "imports": [
-      "__virtual_mf___mfe_internal__orders__mf_owner__5747281138432__loadShare__shared-D7JEvtqt.js",
-      "_App-DrEBmAfl.js"
+      "__virtual_mf___mfe_internal__orders__mf_owner__5747281138432__loadShare__shared-L_03Zv52.js",
+      "_App-0IK_-BRH.js"
     ],
     "css": [
       "assets/index-daB9WYSL.css"
     ]
   },
   "src/App.tsx": {
-    "file": "assets/App-CXPfFaaR.js",
+    "file": "assets/App-B-J5hsvz.js",
     "name": "App",
     "src": "src/App.tsx",
     "isEntry": true,
     "imports": [
-      "_App-DrEBmAfl.js"
+      "_App-0IK_-BRH.js"
     ]
   },
   "virtual:mf-REMOTE_ENTRY_ID:__mfe_internal__orders__remoteEntry_js": {
@@ -147,7 +147,7 @@
     ]
   },
   "virtual:mf-localSharedImportMap:__mfe_internal__orders__mf_owner__1": {
-    "file": "assets/_virtual_mf-localSharedImportMap___mfe_internal__orders__mf_owner__1-DGWnb8QP.js",
+    "file": "assets/_virtual_mf-localSharedImportMap___mfe_internal__orders__mf_owner__1-B79iIbrH.js",
     "name": "_virtual_mf-localSharedImportMap___mfe_internal__orders__mf_owner__1",
     "src": "virtual:mf-localSharedImportMap:__mfe_internal__orders__mf_owner__1",
     "isDynamicEntry": true,
@@ -165,7 +165,7 @@
     ]
   },
   "virtual:mf:__mfe_internal__orders__mf_owner__1__H_A_I__hostAutoInit__H_A_I__.js": {
-    "file": "assets/hostInit-DtnvQuGT.js",
+    "file": "assets/hostInit-BJj9_6cB.js",
     "name": "hostInit",
     "src": "virtual:mf:__mfe_internal__orders__mf_owner__1__H_A_I__hostAutoInit__H_A_I__.js",
     "imports": [
@@ -178,7 +178,7 @@
     ]
   },
   "virtual:mf:__mfe_internal__orders__mf_owner__1__P_S__pendingShares__P_S__.js": {
-    "file": "assets/pendingShares-Bhs68JcA.js",
+    "file": "assets/pendingShares-tnvz95Rw.js",
     "name": "pendingShares",
     "src": "virtual:mf:__mfe_internal__orders__mf_owner__1__P_S__pendingShares__P_S__.js",
     "imports": [
@@ -229,13 +229,13 @@
     ]
   },
   "virtual:mf:__mfe_internal__orders__mf_owner__5747281138432__prebuild__react_mf_2_router__prebuild__.js": {
-    "file": "assets/_virtual_mf___mfe_internal__orders__mf_owner__5747281138432__prebuild__react_mf_2_router__prebuild__-CsPoqA-p.js",
+    "file": "assets/_virtual_mf___mfe_internal__orders__mf_owner__5747281138432__prebuild__react_mf_2_router__prebuild__-B-8VXpsc.js",
     "name": "_virtual_mf___mfe_internal__orders__mf_owner__5747281138432__prebuild__react_mf_2_router__prebuild__",
     "src": "virtual:mf:__mfe_internal__orders__mf_owner__5747281138432__prebuild__react_mf_2_router__prebuild__.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-CW0mqCbX.js",
-      "__virtual_mf___mfe_internal__orders__mf_owner__5747281138432__loadShare__shared-D7JEvtqt.js"
+      "__virtual_mf___mfe_internal__orders__mf_owner__5747281138432__loadShare__shared-L_03Zv52.js"
     ]
   }
 }
