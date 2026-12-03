@@ -100,6 +100,7 @@ export function SupplyDemandOverview() {
         filterPlaceholder="Search locations or flows..."
         pageSize={100}
         stickyFirstColumn
+        enablePagination={false}
       />
     </section>
   );

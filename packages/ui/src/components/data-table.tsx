@@ -128,6 +128,9 @@ type DataTableProps<TData extends RowData> = {
    * (accessor columns, unless `enableColumnFilter: false`). Hiding the filters clears them.
    */
   enableColumnFilters?: boolean
+  /** Splits rows into pages with Previous/Next controls. When `false`, every row is rendered. */
+  enablePagination?: boolean
+  /** Rows per page when `enablePagination` is `true`. */
   pageSize?: number
   emptyMessage?: React.ReactNode
   getRowId?: (row: TData) => string
@@ -148,6 +151,7 @@ function DataTable<TData extends RowData>({
   data,
   filterPlaceholder,
   enableColumnFilters = false,
+  enablePagination = true,
   pageSize = 10,
   emptyMessage = "No results.",
   getRowId,
@@ -194,6 +198,8 @@ function DataTable<TData extends RowData>({
     defaultColumn: { filterFn: "inValues" },
     // Keeps a parent row visible when only one of its sub-rows matches the search.
     filterFromLeafRows: hasSubRows,
+    // Skips page slicing so the row model returns every row.
+    manualPagination: !enablePagination,
     initialState: { pagination: { pageIndex: 0, pageSize } },
   })
 
@@ -365,29 +371,32 @@ function DataTable<TData extends RowData>({
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
           {filteredCount} row(s)
-          {table.getPageCount() > 1 &&
+          {enablePagination &&
+            table.getPageCount() > 1 &&
             ` · Page ${pageIndex + 1} of ${table.getPageCount()}`}
         </p>
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-          >
-            Previous
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
-          >
-            Next
-          </Button>
-        </div>
+        {enablePagination && (
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => table.previousPage()}
+              disabled={!table.getCanPreviousPage()}
+            >
+              Previous
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => table.nextPage()}
+              disabled={!table.getCanNextPage()}
+            >
+              Next
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   )
