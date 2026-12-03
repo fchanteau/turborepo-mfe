@@ -18,7 +18,7 @@ export function App() {
       <Header />
       <div className="flex flex-1">
         <Menu />
-        <main className="max-w-[1100px] flex-1 p-6">
+        <main className="w-full flex-1 p-6">
           <AuthenticatedTemplate>
             <Routes>
               <Route index element={<HomePage />} />

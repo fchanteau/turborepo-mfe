@@ -78,6 +78,7 @@ export {
   TableHeader,
   TableRow,
 } from "#components/table";
+export { Tabs, TabsContent, TabsList, TabsTrigger, tabsListVariants } from "#components/tabs";
 export { Textarea } from "#components/textarea";
 export { Toggle, toggleVariants } from "#components/toggle";
 

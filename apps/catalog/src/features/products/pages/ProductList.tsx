@@ -70,8 +70,20 @@ export function ProductList() {
 
   return (
     <section>
-      <h1 className="font-heading text-2xl font-bold tracking-tight">Catalog</h1>
-      <p className="mb-4 text-sm text-muted-foreground">Welcome, {user.name}. Pick a product below.</p>
+      <div className="mb-4 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-2xl font-bold tracking-tight">Catalog</h1>
+          <p className="text-sm text-muted-foreground">Welcome, {user.name}. Pick a product below.</p>
+        </div>
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" onClick={() => navigate("stock")}>
+            Stock overview
+          </Button>
+          <Button type="button" variant="outline" onClick={() => navigate("supply-demand")}>
+            Supply and demand
+          </Button>
+        </div>
+      </div>
       <DataTable
         columns={tableColumns}
         data={products}

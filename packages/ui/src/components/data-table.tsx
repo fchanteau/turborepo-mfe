@@ -25,6 +25,7 @@ import type {
   Column,
   ColumnDef,
   FilterFn,
+  Header,
   Row,
   RowData,
   TableFeatures,
@@ -67,7 +68,15 @@ type DataTableColumnMeta = {
   filterTitle?: string
   /** Label of a value in the filter dropdown (e.g. `true` → "In stock"). Defaults to `String(value)`. */
   filterLabel?: (value: unknown) => string
+  /** Extra classes of the column's header cells (e.g. group header colours, borders). */
+  headerClassName?: string
+  /** Extra classes of the column's body cells (e.g. highlighted column, borders). */
+  cellClassName?: string
 }
+
+// Opaque equivalent of the row's `bg-muted/50` hover/expanded background, so scrolled cells stay hidden.
+const stickyCellClassName =
+  "sticky z-10 bg-background [tr:hover>&]:bg-[color-mix(in_oklab,var(--color-muted)_50%,var(--color-background))] [tr:has([aria-expanded=true])>&]:bg-[color-mix(in_oklab,var(--color-muted)_50%,var(--color-background))]"
 
 // Keeps rows whose value is one of the values selected in the column filter dropdown.
 const filterFn_inValues: FilterFn<TableFeatures, RowData> = (
@@ -129,6 +138,8 @@ type DataTableProps<TData extends RowData> = {
   renderSubComponent?: (row: TData) => React.ReactNode
   /** Restricts which rows can show the detail panel. Defaults to every row. */
   getRowCanExpand?: (row: TData) => boolean
+  /** Keeps the first data column (and the expander column) visible while scrolling horizontally. */
+  stickyFirstColumn?: boolean
   className?: string
 }
 
@@ -144,10 +155,25 @@ function DataTable<TData extends RowData>({
   getSubRows,
   renderSubComponent,
   getRowCanExpand,
+  stickyFirstColumn = false,
   className,
 }: DataTableProps<TData>) {
   const expandable = getSubRows !== undefined || renderSubComponent !== undefined
   const hasSubRows = getSubRows !== undefined
+  const firstDataColumnIndex = expandable ? 1 : 0
+
+  // The expander column has a fixed width (w-12), so the first data column sticks right after it.
+  const getStickyClassName = (columnIndex: number) => {
+    if (!stickyFirstColumn) return undefined
+    if (expandable && columnIndex === 0) return cn(stickyCellClassName, "left-0")
+    if (columnIndex === firstDataColumnIndex)
+      return cn(
+        stickyCellClassName,
+        expandable ? "left-12" : "left-0",
+        "shadow-[inset_-1px_0_0_var(--color-border)]"
+      )
+    return undefined
+  }
 
   const tableColumns = React.useMemo(
     () =>
@@ -189,6 +215,16 @@ function DataTable<TData extends RowData>({
   const rows = table.getRowModel().rows
   const filteredCount = table.getFilteredRowModel().rows.length
   const { pageIndex } = table.state.pagination
+  const leafColumnIds = table.getAllLeafColumns().map((column) => column.id)
+
+  // Header cells spanning a single leaf column follow that column's sticky position.
+  const getHeaderStickyClassName = (
+    header: Header<DataTableFeatures, TData, unknown>
+  ) => {
+    if (header.colSpan !== 1) return undefined
+    const leafId = header.getLeafHeaders().at(-1)?.column.id ?? header.column.id
+    return getStickyClassName(leafColumnIds.indexOf(leafId))
+  }
 
   const handleRowKeyDown = (
     event: React.KeyboardEvent<HTMLTableRowElement>,
@@ -237,7 +273,14 @@ function DataTable<TData extends RowData>({
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} colSpan={header.colSpan}>
+                  <TableHead
+                    key={header.id}
+                    colSpan={header.colSpan}
+                    className={cn(
+                      header.column.columnDef.meta?.headerClassName,
+                      getHeaderStickyClassName(header)
+                    )}
+                  >
                     {header.isPlaceholder ? null : showColumnFilters &&
                       header.column.getCanFilter() ? (
                       <div className="flex items-center gap-1">
@@ -266,7 +309,13 @@ function DataTable<TData extends RowData>({
                     }
                   >
                     {row.getAllCells().map((cell, index) => (
-                      <TableCell key={cell.id}>
+                      <TableCell
+                        key={cell.id}
+                        className={cn(
+                          cell.column.columnDef.meta?.cellClassName,
+                          getStickyClassName(index)
+                        )}
+                      >
                         {/* Indents the first data column of nested rows (getSubRows) by their depth. */}
                         {hasSubRows && index === 1 && row.depth > 0 ? (
                           <div className="flex items-center">
@@ -351,6 +400,7 @@ function expanderColumn<TData extends RowData>(
     id: "expander",
     enableSorting: false,
     enableGlobalFilter: false,
+    meta: { headerClassName: "w-12 min-w-12", cellClassName: "w-12 min-w-12" },
     header: ({ table }) =>
       hasSubRows ? (
         <Button

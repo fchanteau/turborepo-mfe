@@ -37,12 +37,11 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" className="h-9 gap-2 px-2" aria-label={`Account of ${user.name}`} />}
+        render={<Button variant="ghost" size="icon" className="rounded-full" aria-label={`Account of ${user.name}`} />}
       >
         <Avatar size="sm">
           <AvatarFallback>{initials(user.name)}</AvatarFallback>
         </Avatar>
-        <span className="hidden text-sm font-medium sm:inline">{user.name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuGroup>

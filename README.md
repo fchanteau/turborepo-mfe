@@ -330,6 +330,12 @@ them. Hiding the filters clears them. Set `meta` on a column to control the drop
 `filterTitle` (name shown in the dropdown) and `filterLabel` (value label, e.g.
 `(inStock) => (inStock ? "In stock" : "Out of stock")`).
 
+Layout options: column groups (`columns: [...]` without an accessor) render multi-level headers;
+`meta.headerClassName` / `meta.cellClassName` add classes to a column's header and body cells
+(group colours, separators, highlighted column); `stickyFirstColumn` keeps the first data column
+(and the chevron column) visible while scrolling horizontally. See the pivot-style tree table in
+`apps/catalog/src/features/supply-demand/pages/SupplyDemandOverview.tsx`.
+
 ### Routing
 
 - The host mounts each remote under a wildcard route: `<Route path="orders/*" … />`.

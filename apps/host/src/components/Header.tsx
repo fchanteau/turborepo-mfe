@@ -1,3 +1,4 @@
+import { Separator } from "@repo/ui";
 import { Link } from "react-router";
 import { Navigation } from "./Navigation.tsx";
 import { UserMenu } from "./UserMenu.tsx";
@@ -8,8 +9,9 @@ export function Header() {
       <Link to="/" className="font-heading text-lg font-bold tracking-tight">
         Federation
       </Link>
-      <Navigation />
-      <div className="ml-auto">
+      <div className="ml-auto flex items-center gap-4">
+        <Navigation />
+        <Separator orientation="vertical" className="data-vertical:h-6 data-vertical:self-center" />
         <UserMenu />
       </div>
     </header>

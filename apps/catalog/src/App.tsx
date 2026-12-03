@@ -2,7 +2,8 @@ import "./app.css";
 import type { RemoteAppProps } from "@repo/auth";
 import { useMemo } from "react";
 import { Route, Routes } from "react-router";
-import { ProductDetail, ProductList } from "./features/products/index.ts";
+import { ProductDetail, ProductList, StockOverview } from "./features/products/index.ts";
+import { SupplyDemandOverview } from "./features/supply-demand/index.ts";
 import { AuthContext } from "./shared/auth.ts";
 
 /**
@@ -16,6 +17,8 @@ export default function App({ user, getAccessToken }: RemoteAppProps) {
     <AuthContext value={auth}>
       <Routes>
         <Route index element={<ProductList />} />
+        <Route path="stock" element={<StockOverview />} />
+        <Route path="supply-demand" element={<SupplyDemandOverview />} />
         <Route path=":productId" element={<ProductDetail />} />
       </Routes>
     </AuthContext>
