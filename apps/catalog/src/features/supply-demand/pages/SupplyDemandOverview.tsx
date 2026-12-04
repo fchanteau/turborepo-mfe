@@ -6,13 +6,51 @@ import {
   ContextMenuLabel,
   ContextMenuSeparator,
   DataTable,
+  FilterMenu,
 } from "@repo/ui";
-import type { DataTableCellContext, DataTableColumnDef } from "@repo/ui";
+import type { DataTableCellContext, DataTableColumnDef, FilterSection, FilterValue } from "@repo/ui";
 import { CopyIcon, ListIcon, NetworkIcon } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import { containerTypes, supplyDemandRows, valueKey, weeks } from "../data.ts";
-import type { SupplyDemandRow } from "../data.ts";
-import { useEffect } from "react";
+import { containerTypeGroups, containerTypes, getSupplyDemandRows, locations, valueKey, weeks } from "../data.ts";
+import type { ContainerType, SupplyDemandRow } from "../data.ts";
+
+const MAX_SIZE_TYPES = 4;
+
+const filterSections: FilterSection[] = [
+  {
+    id: "sizeType",
+    label: "Size/type group",
+    required: true,
+    maxSelected: MAX_SIZE_TYPES,
+    maxSelectedMessage: `You cannot select more than ${MAX_SIZE_TYPES} sizetypes. Unselect some sizetypes to select other ones.`,
+    categories: Object.entries(containerTypeGroups).map(([id, group]) => ({
+      id,
+      label: group.label,
+      options: group.types.map((type) => ({ value: type, label: type })),
+    })),
+  },
+  {
+    id: "location",
+    label: "Location",
+    required: true,
+    categories: [
+      {
+        id: "shanghai-area",
+        label: "CNSHA_AREA",
+        options: locations.map(({ code, city }) => ({ value: code, label: code, description: city })),
+      },
+    ],
+  },
+];
+
+const defaultFilters: FilterValue = {
+  sizeType: ["20ST", "40ST"],
+  location: locations.map(({ code }) => code),
+};
+
+const sameSelection = (a: string[] = [], b: string[] = []) =>
+  a.length === b.length && a.every((value) => b.includes(value));
 
 const unitsFormatter = new Intl.NumberFormat("fr-FR");
 const weekFormatter = new Intl.DateTimeFormat("fr-FR", {
@@ -36,7 +74,7 @@ function RowLabel({ row }: { row: SupplyDemandRow }) {
 }
 
 // One column group per container type, with one column per week. The first week is the current one.
-const weekGroups = containerTypes.map<DataTableColumnDef<SupplyDemandRow>>((containerType) => ({
+const weekGroup = (containerType: ContainerType): DataTableColumnDef<SupplyDemandRow> => ({
   id: containerType,
   header: () => <div className="text-center font-semibold">{containerType}</div>,
   meta: { headerClassName: "border-l bg-primary text-primary-foreground" },
@@ -59,25 +97,22 @@ const weekGroups = containerTypes.map<DataTableColumnDef<SupplyDemandRow>>((cont
       );
     },
   })),
-}));
+});
 
-const columns: DataTableColumnDef<SupplyDemandRow>[] = [
-  {
-    id: "units",
-    header: "Units",
-    columns: [
-      {
-        id: "label",
-        accessorFn: (row) => [row.label, row.description].filter(Boolean).join(" "),
-        header: "Weeks",
-        enableColumnFilter: false,
-        meta: { headerClassName: "font-semibold" },
-        cell: ({ row }) => <RowLabel row={row.original} />,
-      },
-    ],
-  },
-  ...weekGroups,
-];
+const labelColumn: DataTableColumnDef<SupplyDemandRow> = {
+  id: "units",
+  header: "Units",
+  columns: [
+    {
+      id: "label",
+      accessorFn: (row) => [row.label, row.description].filter(Boolean).join(" "),
+      header: "Weeks",
+      enableColumnFilter: false,
+      meta: { headerClassName: "font-semibold" },
+      cell: ({ row }) => <RowLabel row={row.original} />,
+    },
+  ],
+};
 
 const copyToClipboard = (text: string) => void navigator.clipboard.writeText(text);
 
@@ -119,11 +154,20 @@ function renderCellContextMenu({ row, columnId, value }: DataTableCellContext<Su
 
 export function SupplyDemandOverview() {
   const navigate = useNavigate();
+  const [draftFilters, setDraftFilters] = useState<FilterValue>(defaultFilters);
+  const [filters, setFilters] = useState<FilterValue>(defaultFilters);
 
-  useEffect(() => {
-    console.log(columns);
-    console.log(supplyDemandRows);
-  }, []);
+  const isDirty = filterSections.some((section) => !sameSelection(draftFilters[section.id], filters[section.id]));
+  const isValid = filterSections.every((section) => !section.required || (draftFilters[section.id]?.length ?? 0) > 0);
+
+  const columns = useMemo(
+    () => [
+      labelColumn,
+      ...containerTypes.filter((type) => filters.sizeType?.includes(type)).map(weekGroup),
+    ],
+    [filters.sizeType],
+  );
+  const rows = useMemo(() => getSupplyDemandRows(filters.location ?? []), [filters.location]);
 
   return (
     <section>
@@ -138,9 +182,33 @@ export function SupplyDemandOverview() {
           ← Back
         </Button>
       </div>
+      <div className="mb-4 flex items-center gap-2">
+        <FilterMenu
+          label="Supply and demand filters"
+          sections={filterSections}
+          value={draftFilters}
+          onValueChange={setDraftFilters}
+        />
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={!isDirty || !isValid}
+          onClick={() => setFilters(draftFilters)}
+          className="border-dashed"
+        >
+          Apply changes
+        </Button>
+        {isDirty && (
+          <Button type="button" size="sm" variant="ghost" onClick={() => setDraftFilters(filters)}>
+            Discard
+          </Button>
+        )}
+        {!isValid && <p className="text-sm text-destructive">Select at least one sizetype and one location.</p>}
+      </div>
       <DataTable
         columns={columns}
-        data={supplyDemandRows}
+        data={rows}
         getRowId={(row) => row.id}
         getSubRows={(row) => row.children}
         filterPlaceholder="Search locations or flows..."

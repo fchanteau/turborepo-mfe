@@ -1,6 +1,12 @@
-export type ContainerType = "20ST" | "40ST";
+export const containerTypeGroups = {
+  dry: { label: "Dry", types: ["20ST", "40ST", "40HC", "45HC"] },
+  reefer: { label: "Reefer", types: ["20RF", "40RH"] },
+  special: { label: "Special", types: ["20OT", "40OT", "20FR", "40FR"] },
+} as const;
 
-export const containerTypes: ContainerType[] = ["20ST", "40ST"];
+export type ContainerType = (typeof containerTypeGroups)[keyof typeof containerTypeGroups]["types"][number];
+
+export const containerTypes: ContainerType[] = Object.values(containerTypeGroups).flatMap((group) => group.types);
 
 /** First day (ISO date) of each displayed week. */
 export const weeks: string[] = Array.from({ length: 7 }, (_, index) => {
@@ -31,7 +37,7 @@ const flowsByCategory: Record<Category, { label: string; flows: string[] }> = {
   demand: { label: "Demand", flows: ["Maritime Repo OUT", "Inland Repo OUT", "Off Hire", "Empty pick up"] },
 };
 
-const locations = [
+export const locations = [
   { code: "CNSHA", city: "Shanghai" },
   { code: "CNSHADZDL", city: "Zidong Yangshan" },
   { code: "CNSHADYTP", city: "Yangshan Deep Water Port" },
@@ -63,7 +69,7 @@ function buildCategory(locationCode: string, category: Category): SupplyDemandRo
   return { id: `${locationCode}-${category}`, kind: "category", label, values: combine(children), children };
 }
 
-const locationRows = locations.map<SupplyDemandRow>(({ code, city }) => {
+const allLocationRows = locations.map<SupplyDemandRow>(({ code, city }) => {
   const children = (["stocks", "supply", "demand"] as const).map((category) => buildCategory(code, category));
   return {
     id: code,
@@ -76,10 +82,15 @@ const locationRows = locations.map<SupplyDemandRow>(({ code, city }) => {
   };
 });
 
-const stockRows = locationRows.flatMap((location) => location.children?.filter((row) => row.id.endsWith("-stocks")) ?? []);
-
-export const supplyDemandRows: SupplyDemandRow[] = [
-  { id: "balance-total", kind: "total", label: "Balance Total", values: combine(locationRows) },
-  { id: "total-empty-stock", kind: "total", label: "Total empty stock", values: combine(stockRows) },
-  ...locationRows,
-];
+/** Rows of the given locations, with totals computed on these locations only. */
+export function getSupplyDemandRows(locationCodes: string[]): SupplyDemandRow[] {
+  const locationRows = allLocationRows.filter((row) => locationCodes.includes(row.id));
+  const stockRows = locationRows.flatMap(
+    (location) => location.children?.filter((row) => row.id.endsWith("-stocks")) ?? [],
+  );
+  return [
+    { id: "balance-total", kind: "total", label: "Balance Total", values: combine(locationRows) },
+    { id: "total-empty-stock", kind: "total", label: "Total empty stock", values: combine(stockRows) },
+    ...locationRows,
+  ];
+}
